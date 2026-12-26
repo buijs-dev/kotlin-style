@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-26
+
 ### Added
 - `KotlinStyle`: ktlint's `ktlint_official` code style with custom rules, max line length 120, up to 10 format runs
   and an optional license header.
