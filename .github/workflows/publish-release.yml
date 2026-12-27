@@ -38,17 +38,13 @@ jobs:
       - name: Determine release
         id: release
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           git fetch --tags --force origin
-          if ! tag=$(git describe --tags --abbrev=0 --match 'v*' "$HEAD_SHA" 2>/dev/null); then
-            echo "::notice::No v* tag on the merged commits; no command line to upload"
-            echo "upload=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [[ "$(git rev-list -n 1 "$tag")" != "$MERGE_SHA" ]] || ! gh release view "$tag" > /dev/null 2>&1; then
-            echo "::notice::$tag was not released by this merge; no command line to upload"
+          # Not git describe on the head of the pull request: the tag is no longer on develop by now.
+          tag=$(git tag --points-at "$MERGE_SHA" --list 'v*' | head -n 1)
+          if [[ -z "$tag" ]] || ! gh release view "$tag" > /dev/null 2>&1; then
+            echo "::notice::No release on the merge commit; no command line to upload"
             echo "upload=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
